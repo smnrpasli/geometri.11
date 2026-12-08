@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Çokgen Mühendisleri: Açı İhalesi</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .blueprint-card {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -2px rgba(15, 23, 42, 0.04);
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+    .fade-in {
+      animation: fadeIn 0.35s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-800 flex flex-col justify-between antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Üst Bilgi Çubuğu (Header) -->
+  <header class="w-full bg-white/90 backdrop-blur border-b border-slate-200 sticky top-0 z-20">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm">
+          <!-- Geometrik Logo SVG -->
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
+            <circle cx="12" cy="12" r="2.5"></circle>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 leading-tight">
+            Çokgen Mühendisleri
+          </h1>
+          <p class="text-xs font-medium text-indigo-600">Açı İhalesi • 9. Sınıf Geometri Atölyesi</p>
+        </div>
+      </div>
+
+      <!-- Durum Göstergeleri -->
+      <div id="hud-bar" class="hidden flex items-center gap-2 sm:gap-4">
+        <div class="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs sm:text-sm font-semibold text-slate-700 flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span id="hud-team">Ekip Alfa</span>
+        </div>
+        <div class="px-3 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs sm:text-sm font-bold text-indigo-700">
+          Tur: <span id="hud-round">1</span> / 4
+        </div>
+        <div class="px-3.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm font-extrabold text-amber-700 flex items-center gap-1.5 shadow-sm">
+          <span>★</span>
+          <span id="hud-score">0</span> Puan
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Ana İçerik Alanı -->
+  <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- EKRAN 1: GİRİŞ / KARŞILAMA -->
+    <section id="screen-welcome" class="max-w-2xl mx-auto blueprint-card rounded-3xl border border-slate-200 p-6 sm:p-10 fade-in">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold mb-4 border border-indigo-100">
+        <span>📐 İnteraktif Keşif ve İhale Simülasyonu</span>
+      </div>
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-3">
+        Açı İhalesi Masasına Hoş Geldiniz!
+      </h2>
+      <p class="text-slate-600 text-sm sm:text-base leading-relaxed mb-6">
+        Düzgün çokgenlerin kenar sayısına (<strong class="text-slate-800">n</strong>) bağlı olarak
+        <strong class="text-indigo-600">iç açılar toplamı</strong>,
+        <strong class="text-rose-600">dış açılar toplamı</strong> ve
+        <strong class="text-emerald-600">bir iç açısının ölçüsü</strong> arasındaki ilişkileri analiz ederek ihale turlarını tamamlayın.
+      </p>
+
+      <!-- Tur Özeti Kartları -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+          <div class="text-xs font-bold text-indigo-600 mb-1">1. TUR • KEŞİF VE HIZ</div>
+          <p class="text-xs text-slate-600">Verilen düzgün çokgenin üç temel açı değerini doğrudan hesapla.</p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+          <div class="text-xs font-bold text-indigo-600 mb-1">2. TUR • TERSTEN MÜHENDİSLİK</div>
+          <p class="text-xs text-slate-600">Verilen tek bir açı ipucundan yola çıkarak kenar sayısını (n) bul.</p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+          <div class="text-xs font-bold text-indigo-600 mb-1">3. TUR • SABİT DEĞER TUZAĞI</div>
+          <p class="text-xs text-slate-600">Kenar sayısı arttığında değişen ve değişmeyen büyüklükleri analiz et.</p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+          <div class="text-xs font-bold text-indigo-600 mb-1">4. TUR • FİNAL İHALESİ</div>
+          <p class="text-xs text-slate-600">Puanını riske at, iç-dış açı ilişkili mühendislik problemini çöz.</p>
+        </div>
+      </div>
+
+      <!-- Takım Adı Girişi -->
+      <div class="mb-6">
+        <label for="team-name-input" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+          Takım veya Mühendis Adı (İsteğe Bağlı)
+        </label>
+        <input
+          type="text"
+          id="team-name-input"
+          maxlength="28"
+          placeholder="Örn: Öklid Mimarları veya Adınız..."
+          class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-slate-900 font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+        />
+      </div>
+
+      <button
+        id="btn-start-game"
+        class="w-full py-3.5 px-6 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold text-base shadow-md shadow-indigo-200 transition flex items-center justify-center gap-2"
+      >
+        <span>İhaleyi Başlat</span>
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+        </svg>
+      </button>
+    </section>
+
+    <!-- EKRAN 2: AKTİF OYUN ALANI -->
+    <section id="screen-game" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start fade-in">
+
+      <!-- Sol Sütun: Canlı Çokgen Görselleştirici & Teknik Çizim Tahtası (5 Kolon) -->
+      <div class="lg:col-span-5 blueprint-card rounded-3xl border border-slate-200 p-5 sm:p-6 flex flex-col items-center">
+        <div class="w-full flex items-center justify-between mb-3">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Canlı Teknik Çizim</span>
+          <span id="canvas-badge" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold border border-indigo-100">
+            n = ?
+          </span>
+        </div>
+
+        <!-- SVG Çokgen Çizim Alanı -->
+        <div class="w-full aspect-square max-w-[320px] bg-slate-50 rounded-2xl border border-slate-200/90 relative flex items-center justify-center overflow-hidden p-2">
+          <svg id="polygon-svg" viewBox="0 0 320 320" class="w-full h-full"></svg>
+        </div>
+
+        <!-- Renk Açıklaması (Lejant) -->
+        <div class="w-full mt-4 grid grid-cols-2 gap-2 text-xs">
+          <div class="flex items-center gap-2 p-2 rounded-xl bg-emerald-50/70 border border-emerald-200/70">
+            <span class="w-3 h-3 rounded-full bg-emerald-500 shrink-0"></span>
+            <span class="font-medium text-emerald-900">Bir İç Açı (<span id="legend-int">?</span>)</span>
+          </div>
+          <div class="flex items-center gap-2 p-2 rounded-xl bg-rose-50/70 border border-rose-200/70">
+            <span class="w-3 h-3 rounded-full bg-rose-500 shrink-0"></span>
+            <span class="font-medium text-rose-900">Bir Dış Açı (<span id="legend-ext">?</span>)</span>
+          </div>
+        </div>
+
+        <!-- İpucu Kutusu -->
+        <div class="w-full mt-4">
+          <button
+            id="btn-hint"
+            type="button"
+            class="w-full py-2.5 px-4 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-xs font-bold transition flex items-center justify-center gap-1.5"
+          >
+            <span>💡 Formül ve Mühendislik İpucu Göster</span>
+          </button>
+          <div id="hint-box" class="hidden mt-2.5 p-3.5 rounded-xl bg-amber-50/90 border border-amber-200 text-xs text-amber-950 leading-relaxed"></div>
+        </div>
+      </div>
+
+      <!-- Sağ Sütun: Tur Görev Kartı (7 Kolon) -->
+      <div class="lg:col-span-7 blueprint-card rounded-3xl border border-slate-200 p-6 sm:p-8">
+        <!-- Tur Başlığı ve İlerleme Çubuğu -->
+        <div class="mb-5">
+          <div class="flex items-center justify-between text-xs font-bold text-indigo-600 mb-1.5">
+            <span id="round-tag">1. TUR • KEŞİF VE HIZ TURU</span>
+            <span id="round-points-info">+150 Puana Kadar</span>
+          </div>
+          <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mb-4">
+            <div id="progress-bar" class="h-full bg-indigo-600 transition-all duration-500" style="width: 25%;"></div>
+          </div>
+          <h2 id="round-title" class="text-xl sm:text-2xl font-extrabold text-slate-900">
+            Düzgün Sekizgen İhalesi
+          </h2>
+          <p id="round-desc" class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+            Kenar sayısı verilen düzgün çokgenin iç açılar toplamını, dış açılar toplamını ve bir iç açısının ölçüsünü hesaplayın.
+          </p>
+        </div>
+
+        <!-- Dinamik Görev Formu Alanı -->
+        <div id="round-body" class="space-y-4"></div>
+
+        <!-- Pedagojik Geri Bildirim Alanı -->
+        <div id="feedback-box" class="hidden mt-5 p-4 rounded-2xl border text-sm leading-relaxed"></div>
+
+        <!-- Aksiyon Butonları -->
+        <div class="mt-6 flex flex-wrap items-center justify-end gap-3">
+          <button
+            id="btn-submit-answer"
+            type="button"
+            class="w-full sm:w-auto py-3 px-6 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm transition"
+          >
+            Teklifi Onayla ve Kontrol Et
+          </button>
+          <button
+            id="btn-next-round"
+            type="button"
+            class="hidden w-full sm:w-auto py-3 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2"
+          >
+            <span>Sonraki Tura Geç</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- EKRAN 3: OYUN SONU BAŞ MÜHENDİS RAPORU -->
+    <section id="screen-summary" class="hidden max-w-3xl mx-auto blueprint-card rounded-3xl border border-slate-200 p-6 sm:p-10 fade-in">
+      <div class="text-center mb-6">
+        <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-amber-100 text-amber-600 text-3xl mb-3 shadow-inner">
+          🏆
+        </div>
+        <div class="text-xs font-bold uppercase tracking-widest text-indigo-600 mb-1">İhale Tamamlandı</div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">
+          Baş Mühendis Raporu: <span id="summary-team" class="text-indigo-600">Ekip</span>
+        </h2>
+        <div class="mt-4 inline-flex items-baseline gap-2 px-6 py-3 rounded-2xl bg-slate-900 text-white shadow-md">
+          <span class="text-sm font-medium text-slate-300">Toplam Puan:</span>
+          <span id="summary-total-score" class="text-3xl font-extrabold text-amber-400">0</span>
+        </div>
+      </div>
+
+      <!-- Tur Bazlı Başarı Tablosu -->
+      <div class="mb-6">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Tur Bazlı Performans Özeti</h3>
+        <div id="summary-rounds-list" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Kavram Yanılgısı ve Öğrenme Notları -->
+      <div class="p-5 rounded-2xl bg-indigo-50/80 border border-indigo-200/80 mb-7">
+        <h4 class="text-sm font-extrabold text-indigo-950 mb-2 flex items-center gap-2">
+          <span>📌 Mühendislik Özeti & Kritik Çıkarımlar</span>
+        </h4>
+        <ul class="text-xs sm:text-sm text-indigo-900 space-y-2 list-disc pl-5 leading-relaxed">
+          <li><strong>Değişmezlik İlkesi:</strong> Düzgün çokgenin kenar sayısı <span class="font-mono font-bold">n</span> ne kadar artarsa artsın, <strong>dış açıları ölçüleri toplamı daima 360°</strong> olarak sabit kalır.</li>
+          <li><strong>Pratik Dış Açı Yöntemi:</strong> Bir iç açıyı bulmak için önce bir dış açıyı (<span class="font-mono font-bold">360° / n</span>) hesaplayıp <span class="font-mono font-bold">180°</span>'den çıkarmak, özellikle kenar sayısı büyük çokgenlerde çok daha hızlıdır.</li>
+          <li><strong>Limit Sezgisi:</strong> Kenar sayısı arttıkça bir dış açı <span class="font-mono font-bold">0°</span>'ye, bir iç açı ise <span class="font-mono font-bold">180°</span>'ye yaklaşır; çokgen giderek bir çembere benzer.</li>
+        </ul>
+      </div>
+
+      <button
+        id="btn-restart"
+        type="button"
+        class="w-full py-3.5 px-6 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base shadow-md shadow-indigo-200 transition"
+      >
+        Yeni İhale Başlat (Tekrar Oyna)
+      </button>
+    </section>
+
+  </main>
+
+  <!-- Alt Bilgi -->
+  <footer class="w-full py-4 text-center text-xs text-slate-400">
+    Çokgen Mühendisleri: Açı İhalesi • Matematik Öğretim Materyali
+  </footer>
+
+  <script>
+    // --- VERİ VE OYUN DURUMU ---
+    const POLYGON_NAMES = {
+      5: "Düzgün Beşgen",
+      6: "Düzgün Altıgen",
+      8: "Düzgün Sekizgen",
+      9: "Düzgün Dokuzgen",
+      10: "Düzgün Onigen",
+      12: "Düzgün Onikigen",
+      15: "Düzgün Onbeşgen",
+      18: "Düzgün Onsekizgen",
+      20: "Düzgün Yirmigen"
+    };
+
+    const VALID_N = [5, 6, 8, 9, 10, 12, 15, 18, 20];
+
+    const state = {
+      teamName: "Mühendis Ekibi",
+      currentRound: 1,
+      score: 0,
+      roundAnswered: false,
+      roundResults: [],
+      r1: null,
+      r2: null,
+      r3: null,
+      r4: null,
+      selectedWager: 100
+    };
+
+    // --- DOM REFERANSLARI ---
+    const screens = {
+      welcome: document.getElementById("screen-welcome"),
+      game: document.getElementById("screen-game"),
+      summary: document.getElementById("screen-summary")
+    };
+
+    const hudBar = document.getElementById("hud-bar");
+    const hudTeam = document.getElementById("hud-team");
+    const hudRound = document.getElementById("hud-round");
+    const hudScore = document.getElementById("hud-score");
+
+    const svgEl = document.getElementById("polygon-svg");
+    const canvasBadge = document.getElementById("canvas-badge");
+    const legendInt = document.getElementById("legend-int");
+    const legendExt = document.getElementById("legend-ext");
+
+    const hintBtn = document.getElementById("btn-hint");
+    const hintBox = document.getElementById("hint-box");
+
+    const roundTag = document.getElementById("round-tag");
+    const roundPointsInfo = document.getElementById("round-points-info");
+    const progressBar = document.getElementById("progress-bar");
+    const roundTitle = document.getElementById("round-title");
+    const roundDesc = document.getElementById("round-desc");
+    const roundBody = document.getElementById("round-body");
+    const feedbackBox = document.getElementById("feedback-box");
+
+    const btnSubmit = document.getElementById("btn-submit-answer");
+    const btnNext = document.getElementById("btn-next-round");
+
+    // --- YARDIMCI MATEMATİK FONKSİYONLARI ---
+    function getSumInt(n) { return (n - 2) * 180; }
+    function getOneInt(n) { return ((n - 2) * 180) / n; }
+    function getOneExt(n) { return 360 / n; }
+    function pickRandom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+    function updateHUD() {
+      hudTeam.textContent = state.teamName;
+      hudRound.textContent = state.currentRound;
+      hudScore.textContent = state.score;
+    }
+
+    function showScreen(name) {
+      Object.values(screens).forEach(s => s.classList.add("hidden"));
+      screens[name].classList.remove("hidden");
+      hudBar.classList.toggle("hidden", name !== "game");
+    }
+
+    // --- CANLI SVG ÇOKGEN ÇİZİCİ ---
+    function drawPolygon(n, revealAngles = true, mysteryMode = false) {
+      svgEl.innerHTML = "";
+      const cx = 160, cy = 165, r = 98;
+
+      // Arka plan mühendislik ızgara daireleri
+      const guideCircle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      guideCircle.setAttribute("cx", cx);
+      guideCircle.setAttribute("cy", cy);
+      guideCircle.setAttribute("r", r);
+      guideCircle.setAttribute("fill", "none");
+      guideCircle.setAttribute("stroke", "#cbd5e1");
+      guideCircle.setAttribute("stroke-width", "1");
+      guideCircle.setAttribute("stroke-dasharray", "4 4");
+      svgEl.appendChild(guideCircle);
+
+      if (mysteryMode || !n) {
+        canvasBadge.textContent = "n = ? (Gizli)";
+        legendInt.textContent = "?";
+        legendExt.textContent = "?";
+
+        const qText = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        qText.setAttribute("x", cx);
+        qText.setAttribute("y", cy + 12);
+        qText.setAttribute("text-anchor", "middle");
+        qText.setAttribute("font-size", "42");
+        qText.setAttribute("font-weight", "800");
+        qText.setAttribute("fill", "#6366f1");
+        qText.textContent = "n = ?";
+        svgEl.appendChild(qText);
+        return;
+      }
+
+      canvasBadge.textContent = `n = ${n} (${POLYGON_NAMES[n] || n + "-gen"})`;
+      const oneInt = getOneInt(n);
+      const oneExt = getOneExt(n);
+      legendInt.textContent = revealAngles ? `${oneInt}°` : "?";
+      legendExt.textContent = revealAngles ? `${oneExt}°` : "?";
+
+      // Köşe noktalarını hesapla (en sağ alt köşeyi düz tabana oturtalım ki dış açı uzantısı net görünsün)
+      const pts = [];
+      const angleStep = (2 * Math.PI) / n;
+      // Bir kenarı yatay taban yapmak için başlangıç açısı:
+      const startAngle = Math.PI / 2 - angleStep / 2;
+
+      for (let i = 0; i < n; i++) {
+        const theta = startAngle + i * angleStep;
+        pts.push({
+          x: cx + r * Math.cos(theta),
+          y: cy + r * Math.sin(theta)
+        });
+      }
+
+      // Çokgen gövdesi
+      const poly = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+      poly.setAttribute("points", pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" "));
+      poly.setAttribute("fill", "rgba(99, 102, 241, 0.12)");
+      poly.setAttribute("stroke", "#4f46e5");
+      poly.setAttribute("stroke-width", "2.5");
+      poly.setAttribute("stroke-linejoin", "round");
+      svgEl.appendChild(poly);
+
+      // Sağ alt köşede (pts[0]) iç açı ve dış açı uzantısı çizimi
+      const v = pts[0];       // Sağ alt köşe
+      const vLeft = pts[1];   // Sol alt köşe (taban kenarı)
+      const vUp = pts[n - 1]; // Sağ üst komşu köşe
+
+      // Taban kenarını sağa doğru uzat (Dış açı kolu)
+      const extLen = 58;
+      const extLine = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      extLine.setAttribute("x1", v.x);
+      extLine.setAttribute("y1", v.y);
+      extLine.setAttribute("x2", v.x + extLen);
+      extLine.setAttribute("y2", v.y);
+      extLine.setAttribute("stroke", "#e11d48");
+      extLine.setAttribute("stroke-width", "2");
+      extLine.setAttribute("stroke-dasharray", "5 3");
+      svgEl.appendChild(extLine);
+
+      // İç açı ve dış açı yayları
+      const arcR = 24;
+      const upAngle = Math.atan2(vUp.y - v.y, vUp.x - v.x); // negatif açı (yukarı doğru)
+
+      // İç açı yayı (sol yataydan vUp yönüne)
+      const ix1 = v.x - arcR;
+      const iy1 = v.y;
+      const ix2 = v.x + arcR * Math.cos(upAngle);
+      const iy2 = v.y + arcR * Math.sin(upAngle);
+
+      const intPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      intPath.setAttribute("d", `M ${v.x} ${v.y} L ${ix1} ${iy1} A ${arcR} ${arcR} 0 0 1 ${ix2} ${iy2} Z`);
+      intPath.setAttribute("fill", "rgba(16, 185, 129, 0.35)");
+      intPath.setAttribute("stroke", "#059669");
+      intPath.setAttribute("stroke-width", "1.5");
+      svgEl.appendChild(intPath);
+
+      // Dış açı yayı (vUp yönünden sağ yataya)
+      const ex1 = v.x + arcR * Math.cos(upAngle);
+      const ey1 = v.y + arcR * Math.sin(upAngle);
+      const ex2 = v.x + arcR;
+      const ey2 = v.y;
+
+      const extPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      extPath.setAttribute("d", `M ${v.x} ${v.y} L ${ex1} ${ey1} A ${arcR} ${arcR} 0 0 1 ${ex2} ${ey2} Z`);
+      extPath.setAttribute("fill", "rgba(244, 63, 94, 0.35)");
+      extPath.setAttribute("stroke", "#e11d48");
+      extPath.setAttribute("stroke-width", "1.5");
+      svgEl.appendChild(extPath);
+
+      // Köşe noktaları
+      pts.forEach((p, idx) => {
+        const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        dot.setAttribute("cx", p.x);
+        dot.setAttribute("cy", p.y);
+        dot.setAttribute("r", idx === 0 ? "4" : "2.5");
+        dot.setAttribute("fill", idx === 0 ? "#1e1b4b" : "#4f46e5");
+        svgEl.appendChild(dot);
+      });
+
+      // Merkezde kenar sayısı etiketi
+      const centerLabel = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      centerLabel.setAttribute("x", cx);
+      centerLabel.setAttribute("y", cy + 5);
+      centerLabel.setAttribute("text-anchor", "middle");
+      centerLabel.setAttribute("font-size", "15");
+      centerLabel.setAttribute("font-weight", "700");
+      centerLabel.setAttribute("fill", "#312e81");
+      centerLabel.textContent = `${n} Kenar`;
+      svgEl.appendChild(centerLabel);
+    }
+
+    // --- TUR YÖNETİMİ ---
+    function loadRound(roundNum) {
+      state.currentRound = roundNum;
+      state.roundAnswered = false;
+      updateHUD();
+
+      hintBox.classList.add("hidden");
+      feedbackBox.classList.add("hidden");
+      btnSubmit.classList.remove("hidden");
+      btnNext.classList.add("hidden");
+      progressBar.style.width = `${roundNum * 25}%`;
+
+      if (roundNum === 1) setupRound1();
+      else if (roundNum === 2) setupRound2();
+      else if (roundNum === 3) setupRound3();
+      else if (roundNum === 4) setupRound4();
+    }
+
+    // --- 1. TUR: KEŞİF VE HIZ TURU ---
+    function setupRound1() {
+      const n = pickRandom(VALID_N);
+      state.r1 = {
+        n,
+        sumInt: getSumInt(n),
+        sumExt: 360,
+        oneInt: getOneInt(n)
+      };
+
+      roundTag.textContent = "1. TUR • KEŞİF VE HIZ TURU";
+      roundPointsInfo.textContent = "Her doğru alan +50 Puan (Toplam 150)";
+      roundTitle.textContent = `İhale Dosyası #1: ${POLYGON_NAMES[n]} (n = ${n})`;
+      roundDesc.textContent = `${n} kenarlı düzgün çokgenin üç temel açı özelliğini hesaplayıp aşağıdaki teknik tabloyu doldurun.`;
+
+      hintBox.innerHTML = `
+        <strong>Mühendis Formülleri:</strong><br/>
+        • <strong>İç Açılar Toplamı:</strong> (n − 2) × 180° = (${n} − 2) × 180°<br/>
+        • <strong>Dış Açılar Toplamı:</strong> Tüm dışbükey çokgenlerde sabit değerdir.<br/>
+        • <strong>Bir İç Açının Ölçüsü:</strong> İç Açılar Toplamı ÷ n &nbsp;veya&nbsp; 180° − (360° ÷ n)
+      `;
+
+      drawPolygon(n, false, false);
+
+      roundBody.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+            <label class="block text-xs font-bold text-slate-600 mb-1.5">İç Açılar Toplamı (°)</label>
+            <input type="number" id="r1-sum-int" placeholder="Örn: 1080"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-bold text-slate-900 focus:ring-2 focus:ring-indigo-500 outline-none" />
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+            <label class="block text-xs font-bold text-slate-600 mb-1.5">Dış Açılar Toplamı (°)</label>
+            <input type="number" id="r1-sum-ext" placeholder="Örn: 360"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-bold text-slate-900 focus:ring-2 focus:ring-indigo-500 outline-none" />
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+            <label class="block text-xs font-bold text-slate-600 mb-1.5">Bir İç Açının Ölçüsü (°)</label>
+            <input type="number" id="r1-one-int" placeholder="Örn: 135"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-bold text-slate-900 focus:ring-2 focus:ring-indigo-500 outline-none" />
+          </div>
+        </div>
+      `;
+    }
+
+    // --- 2. TUR: TERSTEN MÜHENDİSLİK ---
+    function setupRound2() {
+      // 1. turdaki n'den farklı bir n seçelim
+      const candidates = VALID_N.filter(x => x !== state.r1?.n);
+      const n = pickRandom(candidates);
+      const clueTypes = ["sumInt", "oneInt", "oneExt"];
+      const clueType = pickRandom(clueTypes);
+
+      const sumInt = getSumInt(n);
+      const oneInt = getOneInt(n);
+      const oneExt = getOneExt(n);
+
+      let clueText = "";
+      if (clueType === "sumInt") clueText = `İç açıları ölçüleri toplamı <strong>${sumInt}°</strong> olan`;
+      else if (clueType === "oneInt") clueText = `Bir iç açısının ölçüsü <strong>${oneInt}°</strong> olan`;
+      else clueText = `Bir dış açısının ölçüsü <strong>${oneExt}°</strong> olan`;
+
+      state.r2 = { n, clueType, sumInt, oneInt, oneExt };
+
+      roundTag.textContent = "2. TUR • TERSTEN MÜHENDİSLİK";
+      roundPointsInfo.textContent = "Kenar Sayısı +80 Puan, Diğerleri +40 Puan";
+      roundTitle.textContent = "İhale Dosyası #2: Gizli Çokgeni Tespit Et";
+      roundDesc.innerHTML = `${clueText} düzgün çokgenin kenar sayısını (<strong>n</strong>) ve eksik açı bilgilerini bulun.`;
+
+      hintBox.innerHTML = `
+        <strong>Pratik Mühendislik Kısayolu:</strong><br/>
+        • Bir dış açıyı biliyorsanız: <strong>n = 360° ÷ (Bir Dış Açı)</strong><br/>
+        • Bir iç açıyı biliyorsanız önce dış açıyı bulun: <strong>Dış Açı = 180° − İç Açı</strong>, ardından <strong>360°</strong>'yi dış açıya bölün!<br/>
+        • İç açılar toplamını biliyorsanız: <strong>(Toplam ÷ 180°) + 2 = n</strong>
+      `;
+
+      drawPolygon(null, false, true);
+
+      roundBody.innerHTML = `
+        <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200 text-sm text-indigo-950 font-medium">
+          🔍 <strong>İhale İpucu:</strong> ${clueText} düzgün çokgen inceleniyor.
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+            <label class="block text-xs font-bold text-indigo-700 mb-1.5">Kenar Sayısı (n)</label>
+            <input type="number" id="r2-n" placeholder="n = ?"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-indigo-300 bg-white font-extrabold text-slate-900 focus:ring-2 focus:ring-indigo-500 outline-none" />
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+            <label class="block text-xs font-bold text-slate-600 mb-1.5">Bir İç Açısı (°)</label>
+            <input type="number" id="r2-one-int" value="${clueType === 'oneInt' ? oneInt : ''}" ${clueType === 'oneInt' ? 'disabled' : ''} placeholder="°"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white disabled:bg-slate-100 disabled:text-slate-500 font-bold text-slate-900 focus:ring-2 focus:ring-indigo-500 outline-none" />
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+            <label class="block text-xs font-bold text-slate-600 mb-1.5">İç Açılar Toplamı (°)</label>
+            <input type="number" id="r2-sum-int" value="${clueType === 'sumInt' ? sumInt : ''}" ${clueType === 'sumInt' ? 'disabled' : ''} placeholder="°"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white disabled:bg-slate-100 disabled:text-slate-500 font-bold text-slate-900 focus:ring-2 focus:ring-indigo-500 outline-none" />
+          </div>
+        </div>
+      `;
+    }
+
+    // --- 3. TUR: SABİT DEĞER TUZAĞI ---
+    function setupRound3() {
+      const pairs = [
+        [5, 20],
+        [6, 18],
+        [8, 15],
+        [6, 12]
+      ];
+      const [n1, n2] = pickRandom(pairs);
+
+      state.r3 = {
+        n1,
+        n2,
+        newSumInt: getSumInt(n2),
+        newSumExt: 360,
+        newOneInt: getOneInt(n2)
+      };
+
+      roundTag.textContent = "3. TUR • SABİT DEĞER TUZAĞI";
+      roundPointsInfo.textContent = "Değişim Analizi ve Yeni Değerler (+180 Puan)";
+      roundTitle.textContent = `İhale Dosyası #3: Kenar Sayısı ${n1}'den ${n2}'ye Çıkarsa?`;
+      roundDesc.innerHTML = `Bir düzgün çokgenin kenar sayısı <strong>${n1}</strong> iken <strong>${n2}</strong> yapılıyor. Her büyüklüğün nasıl değiştiğini seçin ve <strong>n = ${n2}</strong> için yeni değerleri yazın.`;
+
+      hintBox.innerHTML = `
+        <strong>Değişim ve Değişmezlik Analizi:</strong><br/>
+        • Kenar sayısı arttıkça çokgenin içindeki üçgen sayısı <span class="font-mono">(n − 2)</span> artar.<br/>
+        • Bir köşedeki dış açı <span class="font-mono">(360° ÷ n)</span> küçülür; buna bağlı olarak komşusu olan bir iç açı <span class="font-mono">(180° − dış açı)</span> büyür.<br/>
+        • Peki tüm dış açıların toplamı kenar sayısına bağlı mıdır? Dikkatli düşünün!
+      `;
+
+      drawPolygon(n2, false, false);
+
+      roundBody.innerHTML = `
+        <div class="space-y-3">
+          <!-- Satır 1: İç Açılar Toplamı -->
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+            <div class="sm:col-span-5">
+              <div class="text-xs font-extrabold text-slate-800">İç Açılar Toplamı</div>
+              <div class="text-[11px] text-slate-500">n = ${n1} iken ${getSumInt(n1)}° idi</div>
+            </div>
+            <div class="sm:col-span-4">
+              <select id="r3-trend-sumint" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800">
+                <option value="">Değişimi Seçin...</option>
+                <option value="artar">Artar</option>
+                <option value="azalir">Azalır</option>
+                <option value="sabit">Değişmez (Sabit Kalır)</option>
+              </select>
+            </div>
+            <div class="sm:col-span-3">
+              <input type="number" id="r3-val-sumint" placeholder="Yeni değer (°)"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-900" />
+            </div>
+          </div>
+
+          <!-- Satır 2: Dış Açılar Toplamı -->
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+            <div class="sm:col-span-5">
+              <div class="text-xs font-extrabold text-slate-800">Dış Açılar Toplamı</div>
+              <div class="text-[11px] text-slate-500">n = ${n1} iken 360° idi</div>
+            </div>
+            <div class="sm:col-span-4">
+              <select id="r3-trend-sumext" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800">
+                <option value="">Değişimi Seçin...</option>
+                <option value="artar">Artar</option>
+                <option value="azalir">Azalır</option>
+                <option value="sabit">Değişmez (Sabit Kalır)</option>
+              </select>
+            </div>
+            <div class="sm:col-span-3">
+              <input type="number" id="r3-val-sumext" placeholder="Yeni değer (°)"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-900" />
+            </div>
+          </div>
+
+          <!-- Satır 3: Bir İç Açının Ölçüsü -->
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+            <div class="sm:col-span-5">
+              <div class="text-xs font-extrabold text-slate-800">Bir İç Açının Ölçüsü</div>
+              <div class="text-[11px] text-slate-500">n = ${n1} iken ${getOneInt(n1)}° idi</div>
+            </div>
+            <div class="sm:col-span-4">
+              <select id="r3-trend-oneint" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800">
+                <option value="">Değişimi Seçin...</option>
+                <option value="artar">Artar</option>
+                <option value="azalir">Azalır</option>
+                <option value="sabit">Değişmez (Sabit Kalır)</option>
+              </select>
+            </div>
+            <div class="sm:col-span-3">
+              <input type="number" id="r3-val-oneint" placeholder="Yeni değer (°)"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-900" />
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- 4. TUR: FİNAL İHALESİ (RİSK VE STRATEJİ) ---
+    function setupRound4() {
+      const problems = [
+        {
+          question: "Bir iç açısının ölçüsü, bir dış açısının ölçüsünün 4 katı olan düzgün çokgenin iç açıları toplamı kaç derecedir?",
+          answer: 1440,
+          n: 10,
+          hint: "Bir dış açıya x dersek bir iç açı 4x olur. Aynı köşede iç açı + dış açı = 180° olduğundan 5x = 180° ⇒ x = 36° bulunur. Kenar sayısı n = 360° / 36° = 10'dur.",
+          explanation: "Dış açı = 36°, İç açı = 144° ve kenar sayısı n = 360° / 36° = 10 (Düzgün Onigen) bulunur. İç açılar toplamı (10 − 2) × 180° = 1440°'dir."
+        },
+        {
+          question: "İç açıları ölçüleri toplamı, dış açıları ölçüleri toplamının 3 katı olan düzgün çokgenin bir iç açısının ölçüsü kaç derecedir?",
+          answer: 135,
+          n: 8,
+          hint: "Dış açılar toplamı her zaman 360°'dir. O halde iç açılar toplamı 3 × 360° = 1080° olur. (n − 2) × 180° = 1080° eşitliğinden kenar sayısını (n) bulabilirsiniz.",
+          explanation: "İç açılar toplamı 3 × 360° = 1080° olduğundan (n − 2) = 6 ⇒ n = 8 (Düzgün Sekizgen) olur. Bir dış açı 360° / 8 = 45°, bir iç açı 180° − 45° = 135°'dir."
+        },
+        {
+          question: "Bir iç açısının ölçüsü, bir dış açısının ölçüsünden 140° fazla olan düzgün çokgenin iç açıları toplamı kaç derecedir?",
+          answer: 2880,
+          n: 18,
+          hint: "Dış açıya x dersek iç açı x + 140° olur. Toplamları 180° olduğundan 2x + 140° = 180° ⇒ x = 20° (bir dış açı) bulunur. Buradan n = 360° / 20° = 18'dir.",
+          explanation: "Bir dış açı 20° ve bir iç açı 160° olduğundan kenar sayısı n = 360° / 20° = 18 (Düzgün Onsekizgen) bulunur. İç açılar toplamı (18 − 2) × 180° = 2880°'dir."
+        }
+      ];
+
+      const selected = pickRandom(problems);
+      state.r4 = selected;
+
+      const maxScore = Math.max(state.score, 100);
+      const wagers = [50, 100, 150, maxScore];
+      // Tekrar edenleri temizle ve mevcut puandan büyük olmayanları filtrele
+      const uniqueWagers = [...new Set(wagers)].filter(w => w <= maxScore);
+      state.selectedWager = uniqueWagers[Math.min(1, uniqueWagers.length - 1)];
+
+      roundTag.textContent = "4. TUR • FİNAL İHALESİ (RİSK & STRATEJİ)";
+      roundPointsInfo.textContent = "Doğru Cevap: +2× İhale Puanı";
+      roundTitle.textContent = "Büyük Final İhalesi";
+      roundDesc.textContent = "Mevcut puanınızdan riske atacağınız ihale tutarını belirleyin ve mühendislik problemini çözün.";
+
+      hintBox.innerHTML = `<strong>Final İpucu:</strong><br/>${selected.hint}`;
+
+      drawPolygon(null, false, true);
+
+      roundBody.innerHTML = `
+        <!-- Risk / İhale Tutarı Seçimi -->
+        <div class="p-4 rounded-2xl bg-amber-50/80 border border-amber-200">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-amber-900">1. Adım: İhale Risk Puanını Seçin</span>
+            <span class="text-xs font-bold text-amber-700">Mevcut Puanınız: ${state.score}</span>
+          </div>
+          <div id="wager-buttons" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            ${uniqueWagers.map(w => `
+              <button type="button" data-wager="${w}"
+                class="wager-btn py-2 px-3 rounded-xl border text-xs font-extrabold transition ${
+                  w === state.selectedWager
+                    ? 'bg-amber-600 text-white border-amber-600 shadow-sm'
+                    : 'bg-white text-amber-900 border-amber-300 hover:bg-amber-100'
+                }">
+                ${w === maxScore && w > 150 ? `Tüm Puan (${w})` : `${w} Puan`}
+              </button>
+            `).join("")}
+          </div>
+        </div>
+
+        <!-- Problem Kartı -->
+        <div class="p-5 rounded-2xl bg-slate-900 text-white shadow-sm">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-300 mb-1.5">2. Adım: İhale Sorusu</div>
+          <p class="text-sm sm:text-base font-semibold leading-relaxed">
+            ${selected.question}
+          </p>
+        </div>
+
+        <!-- Cevap Girişi -->
+        <div>
+          <label for="r4-answer" class="block text-xs font-bold text-slate-600 mb-1.5">Cevabınız (Derece Cinsinden Sayı Girin)</label>
+          <input type="number" id="r4-answer" placeholder="Sonucu yazın..."
+            class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white font-extrabold text-lg text-slate-900 focus:ring-2 focus:ring-indigo-500 outline-none" />
+        </div>
+      `;
+
+      // İhale butonlarına tıklama olayı
+      document.querySelectorAll(".wager-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (state.roundAnswered) return;
+          state.selectedWager = Number(btn.dataset.wager);
+          document.querySelectorAll(".wager-btn").forEach(b => {
+            const active = Number(b.dataset.wager) === state.selectedWager;
+            b.className = `wager-btn py-2 px-3 rounded-xl border text-xs font-extrabold transition ${
+              active
+                ? 'bg-amber-600 text-white border-amber-600 shadow-sm'
+                : 'bg-white text-amber-900 border-amber-300 hover:bg-amber-100'
+            }`;
+          });
+        });
+      });
+    }
+
+    // --- CEVAP KONTROL VE PUANLAMA ---
+    function showFeedback(type, htmlContent) {
+      feedbackBox.classList.remove("hidden", "bg-emerald-50", "border-emerald-200", "text-emerald-950", "bg-amber-50", "border-amber-200", "text-amber-950", "bg-rose-50", "border-rose-200", "text-rose-950");
+      if (type === "success") {
+        feedbackBox.classList.add("bg-emerald-50", "border-emerald-200", "text-emerald-950");
+      } else if (type === "partial") {
+        feedbackBox.classList.add("bg-amber-50", "border-amber-200", "text-amber-950");
+      } else {
+        feedbackBox.classList.add("bg-rose-50", "border-rose-200", "text-rose-950");
+      }
+      feedbackBox.innerHTML = htmlContent;
+    }
+
+    function evaluateCurrentRound() {
+      if (state.roundAnswered) return;
+
+      if (state.currentRound === 1) {
+        const vSumInt = Number(document.getElementById("r1-sum-int").value);
+        const vSumExt = Number(document.getElementById("r1-sum-ext").value);
+        const vOneInt = Number(document.getElementById("r1-one-int").value);
+
+        if (!vSumInt || !vSumExt || !vOneInt) {
+          showFeedback("partial", "⚠️ Lütfen teklifi onaylamadan önce üç açı alanını da doldurun.");
+          return;
+        }
+
+        const { n, sumInt, sumExt, oneInt } = state.r1;
+        let earned = 0;
+        const c1 = vSumInt === sumInt;
+        const c2 = vSumExt === sumExt;
+        const c3 = vOneInt === oneInt;
+
+        if (c1) earned += 50;
+        if (c2) earned += 50;
+        if (c3) earned += 50;
+
+        state.score += earned;
+        state.roundAnswered = true;
+        updateHUD();
+        drawPolygon(n, true, false);
+
+        state.roundResults.push({
+          round: 1,
+          title: `Keşif Turu (${POLYGON_NAMES[n]})`,
+          earned,
+          max: 150,
+          status: earned === 150 ? "Tam Başarı" : earned > 0 ? "Kısmi Başarı" : "Geliştirilmeli"
+        });
+
+        showFeedback(
+          earned === 150 ? "success" : "partial",
+          `<strong>Tur Sonucu (+${earned} Puan):</strong><br/>
+          • İç Açılar Toplamı: ${c1 ? "✅ Doğru" : `❌ Hatalı (Doğrusu: <strong>${sumInt}°</strong>)`}<br/>
+          • Dış Açılar Toplamı: ${c2 ? "✅ Doğru (Her zaman 360°!)" : `❌ Hatalı (Doğrusu: <strong>360°</strong>)`}<br/>
+          • Bir İç Açının Ölçüsü: ${c3 ? "✅ Doğru" : `❌ Hatalı (Doğrusu: <strong>${oneInt}°</strong>)`}`
+        );
+      }
+
+      else if (state.currentRound === 2) {
+        const vN = Number(document.getElementById("r2-n").value);
+        const vOneInt = Number(document.getElementById("r2-one-int").value);
+        const vSumInt = Number(document.getElementById("r2-sum-int").value);
+
+        if (!vN || !vOneInt || !vSumInt) {
+          showFeedback("partial", "⚠️ Lütfen kenar sayısını (n) ve tüm açı kutularını doldurun.");
+          return;
+        }
+
+        const { n, clueType, sumInt, oneInt, oneExt } = state.r2;
+        let earned = 0;
+        const cN = vN === n;
+        const cOne = vOneInt === oneInt;
+        const cSum = vSumInt === sumInt;
+
+        if (cN) earned += 80;
+        if (clueType !== "oneInt" && cOne) earned += 40;
+        if (clueType !== "sumInt" && cSum) earned += 40;
+
+        state.score += earned;
+        state.roundAnswered = true;
+        updateHUD();
+        drawPolygon(n, true, false);
+
+        state.roundResults.push({
+          round: 2,
+          title: `Tersten Mühendislik (${POLYGON_NAMES[n]})`,
+          earned,
+          max: 160,
+          status: cN ? "Çokgen Tespit Edildi" : "Kenar Sayısı Hatalı"
+        });
+
+        showFeedback(
+          cN ? "success" : "error",
+          `<strong>${cN ? "🎯 Harika Tespit!" : "🔍 İnceleme Sonucu"} (+${earned} Puan)</strong><br/>
+          Aranan çokgen <strong>${POLYGON_NAMES[n]} (n = ${n})</strong> idi.<br/>
+          <strong>Mühendislik Mantığı:</strong> Bir dış açısı <strong>${oneExt}°</strong> olduğu için kenar sayısı doğrudan <code>360° ÷ ${oneExt}° = ${n}</code> işlemiyle pratik biçimde bulunabilir. Bir iç açısı <strong>${oneInt}°</strong>, iç açılar toplamı ise <strong>${sumInt}°</strong>'dir.`
+        );
+      }
+
+      else if (state.currentRound === 3) {
+        const tSumInt = document.getElementById("r3-trend-sumint").value;
+        const tSumExt = document.getElementById("r3-trend-sumext").value;
+        const tOneInt = document.getElementById("r3-trend-oneint").value;
+
+        const vSumInt = Number(document.getElementById("r3-val-sumint").value);
+        const vSumExt = Number(document.getElementById("r3-val-sumext").value);
+        const vOneInt = Number(document.getElementById("r3-val-oneint").value);
+
+        if (!tSumInt || !tSumExt || !tOneInt || !vSumInt || !vSumExt || !vOneInt) {
+          showFeedback("partial", "⚠️ Lütfen tüm değişim yönlerini seçin ve yeni açı değerlerini girin.");
+          return;
+        }
+
+        const { n1, n2, newSumInt, newSumExt, newOneInt } = state.r3;
+        let earned = 0;
+
+        if (tSumInt === "artar") earned += 30;
+        if (vSumInt === newSumInt) earned += 30;
+
+        if (tSumExt === "sabit") earned += 30;
+        if (vSumExt === 360) earned += 30;
+
+        if (tOneInt === "artar") earned += 30;
+        if (vOneInt === newOneInt) earned += 30;
+
+        state.score += earned;
+        state.roundAnswered = true;
+        updateHUD();
+        drawPolygon(n2, true, false);
+
+        state.roundResults.push({
+          round: 3,
+          title: `Sabit Değer Tuzağı (n: ${n1} → ${n2})`,
+          earned,
+          max: 180,
+          status: tSumExt === "sabit" && vSumExt === 360 ? "Tuzağa Düşmedi!" : "Dış Açı Tuzağına Dikkat"
+        });
+
+        showFeedback(
+          earned >= 150 ? "success" : "partial",
+          `<strong>Analiz Raporu (+${earned} / 180 Puan):</strong><br/>
+          • <strong>İç Açılar Toplamı:</strong> Artar → Yeni değer <strong>${newSumInt}°</strong><br/>
+          • <strong>Bir İç Açının Ölçüsü:</strong> Artar → Yeni değer <strong>${newOneInt}°</strong><br/>
+          <div class="mt-2 p-2.5 rounded-xl bg-white/80 border border-indigo-200 text-indigo-950 font-medium">
+            💡 <strong>Kritik Kural:</strong> Kenar sayısı ${n1}'den ${n2}'ye çıksa bile <strong>Dış Açılar Toplamı DEĞİŞMEZ ve daima 360° kalır!</strong>
+          </div>`
+        );
+      }
+
+      else if (state.currentRound === 4) {
+        const vAns = Number(document.getElementById("r4-answer").value);
+        if (!vAns) {
+          showFeedback("partial", "⚠️ Lütfen final ihalesi için sayısal cevabınızı girin.");
+          return;
+        }
+
+        const { answer, n, explanation } = state.r4;
+        const isCorrect = vAns === answer;
+        const delta = isCorrect ? state.selectedWager * 2 : -state.selectedWager;
+
+        state.score = Math.max(0, state.score + delta);
+        state.roundAnswered = true;
+        updateHUD();
+        drawPolygon(n, true, false);
+
+        state.roundResults.push({
+          round: 4,
+          title: `Final İhalesi (${state.selectedWager} Puan Risk)`,
+          earned: delta,
+          max: state.selectedWager * 2,
+          status: isCorrect ? `İhale Kazanıldı (+${delta})` : `İhale Kaybedildi (${delta})`
+        });
+
+        showFeedback(
+          isCorrect ? "success" : "error",
+          `<strong>${isCorrect ? `🎉 Tebrikler! İhaleyi Kazandınız (+${delta} Puan)` : `❌ Yanlış Teklif (${delta} Puan)`}</strong><br/>
+          Doğru Cevap: <strong>${answer}°</strong><br/>
+          <span class="text-xs">${explanation}</span>`
+        );
+      }
+
+      btnSubmit.classList.add("hidden");
+      btnNext.classList.remove("hidden");
+      btnNext.querySelector("span").textContent = state.currentRound < 4 ? "Sonraki Tura Geç" : "Baş Mühendis Raporunu Gör";
+    }
+
+    // --- OYUN SONU ÖZET EKRANI ---
+    function showSummaryScreen() {
+      showScreen("summary");
+      document.getElementById("summary-team").textContent = state.teamName;
+      document.getElementById("summary-total-score").textContent = state.score;
+
+      const listEl = document.getElementById("summary-rounds-list");
+      listEl.innerHTML = state.roundResults.map(r => `
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold text-indigo-600">${r.round}. Tur</div>
+            <div class="text-sm font-bold text-slate-800">${r.title}</div>
+            <div class="text-xs text-slate-500">${r.status}</div>
+          </div>
+          <div class="px-3 py-1.5 rounded-xl font-extrabold text-sm ${
+            r.earned > 0 ? "bg-emerald-100 text-emerald-800" : r.earned < 0 ? "bg-rose-100 text-rose-800" : "bg-slate-200 text-slate-700"
+          }">
+            ${r.earned >= 0 ? `+${r.earned}` : r.earned} Puan
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // --- OLAY DİNLEYİCİLERİ ---
+    document.getElementById("btn-start-game").addEventListener("click", () => {
+      const nameVal = document.getElementById("team-name-input").value.trim();
+      state.teamName = nameVal || "Mühendis Ekibi";
+      state.score = 0;
+      state.roundResults = [];
+      showScreen("game");
+      loadRound(1);
+    });
+
+    hintBtn.addEventListener("click", () => {
+      hintBox.classList.toggle("hidden");
+    });
+
+    btnSubmit.addEventListener("click", evaluateCurrentRound);
+
+    btnNext.addEventListener("click", () => {
+      if (state.currentRound < 4) {
+        loadRound(state.currentRound + 1);
+      } else {
+        showSummaryScreen();
+      }
+    });
+
+    document.getElementById("btn-restart").addEventListener("click", () => {
+      state.score = 0;
+      state.roundResults = [];
+      showScreen("game");
+      loadRound(1);
+    });
+  </script>
+</body>
+</html>
